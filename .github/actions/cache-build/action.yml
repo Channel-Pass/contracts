@@ -1,0 +1,39 @@
+name: Set up cached Rust and Python builds
+description: Restore Cargo dependencies, Rust build outputs, and pip downloads.
+inputs:
+  cache-scope:
+    description: Separate build outputs for jobs with different workloads.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: 1.100.0
+        components: rustfmt, clippy
+
+    - name: Cache Cargo downloads
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+        key: cargo-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+        restore-keys: cargo-downloads-v1-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Cache Rust build output
+      uses: actions/cache@v4
+      with:
+        path: target
+        key: rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ inputs.cache-scope }}-${{ hashFiles('Cargo.toml', 'build.rs', 'proto/**/*.proto', 'src/**/*.rs', 'tests/**/*.rs') }}
+        restore-keys: |
+          rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ inputs.cache-scope }}-
+          rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
+
+    - name: Install Python and cache pip downloads
+      uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+        cache: pip
+        cache-dependency-path: pyproject.toml
