@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Shared Protocol Buffers and gRPC contracts for ChannelPass"
 license = "MIT"
+repository = "https://github.com/Channel-Pass/contracts"
 readme = "README.md"
 include = ["Cargo.toml", "Cargo.lock", "build.rs", "src/**", "proto/**", "tests/contracts.rs", "LICENSE", "README.md"]
 

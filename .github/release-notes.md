@@ -1,4 +1,19 @@
 # ChannelPass Contracts v{{VERSION}}
 
-Общий контракт gRPC с методами `Ping` и `Echo` для Rust и Python.
-Релиз публикуется на crates.io, PyPI и в GHCR.
+## Русский
+
+Контракты проекта ChannelPass на Protobuf (`.proto`) с gRPC для Rust и Python. Лицензия MIT.
+
+```bash
+cargo add channelpass-contracts@{{VERSION}}
+python -m pip install channelpass-contracts=={{VERSION}}
+```
+
+## English
+
+ChannelPass project contracts defined in Protocol Buffers (`.proto`) with gRPC for Rust and Python. MIT license.
+
+```bash
+cargo add channelpass-contracts@{{VERSION}}
+python -m pip install channelpass-contracts=={{VERSION}}
+```
