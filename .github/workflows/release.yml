@@ -32,10 +32,10 @@ jobs:
           fetch-depth: 2
           fetch-tags: true
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Restore build caches
+        uses: ./.github/actions/cache-build
         with:
-          toolchain: 1.100.0
+          cache-scope: generate
 
       - name: Check and bump package versions
         id: version
@@ -54,7 +54,20 @@ jobs:
           cargo check --workspace
           git add Cargo.toml Cargo.lock pyproject.toml
           git commit -m "chore(release): bump contracts to v${VERSION} [skip ci]"
-          git push origin HEAD:main
+      - name: Generate Rust and Python sources
+        run: |
+          python -m pip install "grpcio-tools==1.85.4"
+          python .github/scripts/generate-contracts.py
+
+      - name: Commit generated sources
+        run: |
+          git add -- generated/rust generated/python
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(contracts): regenerate protobuf sources [skip ci]"
+          fi
+
+      - name: Push release commits
+        run: git push origin HEAD:main
 
       - name: Create release tag
         env:
@@ -66,8 +79,41 @@ jobs:
             git push origin "v${VERSION}"
           fi
 
-  publish-cargo:
+  packages:
     needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.version.outputs.version }}
+
+      - name: Restore build caches
+        uses: ./.github/actions/cache-build
+        with:
+          cache-scope: package
+
+      - name: Build verified packages
+        run: |
+          cargo package --locked
+          python -m pip install build twine
+          python -m build --outdir dist/python
+          python -m twine check dist/python/*
+          mkdir -p dist/rust
+          cp target/package/*.crate dist/rust/
+
+      - name: Upload release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-packages
+          path: dist/
+          if-no-files-found: error
+
+  publish-cargo:
+    needs: [version, packages]
     uses: ./.github/workflows/publish-cargo.yml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -75,7 +121,7 @@ jobs:
     secrets: inherit
 
   publish-pypi:
-    needs: version
+    needs: [version, packages]
     uses: ./.github/workflows/publish-pypi.yml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -83,7 +129,7 @@ jobs:
     secrets: inherit
 
   publish-ghcr:
-    needs: version
+    needs: [version, packages]
     uses: ./.github/workflows/publish-ghcr.yml
     with:
       version: ${{ needs.version.outputs.version }}

@@ -24,25 +24,14 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Download release packages
+        uses: actions/download-artifact@v4
         with:
-          toolchain: 1.100.0
+          name: release-packages
+          path: dist
 
-      - name: Install Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-
-      - name: Build Python distributions
-        run: |
-          python -m pip install build
-          python -m build
-
-      - name: Package Rust contracts
-        run: |
-          cargo package --locked
-          cp target/package/*.crate dist/
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -65,6 +54,8 @@ jobs:
         with:
           context: .
           push: true
+          cache-from: type=gha,scope=contracts-image
+          cache-to: type=gha,mode=max,scope=contracts-image
           tags: ${{ steps.metadata.outputs.tags }}
           labels: |
             ${{ steps.metadata.outputs.labels }}
