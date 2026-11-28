@@ -18,7 +18,7 @@ class BuildContracts(build_py):
         result = protoc.main([
             "grpc_tools.protoc",
             f"-I{root}",
-            f"-I{files(''grpc_tools'').joinpath(''_proto'')}",
+            f"-I{files('grpc_tools').joinpath('_proto')}",
             f"--python_out={output}",
             f"--pyi_out={output}",
             f"--grpc_python_out={output}",
