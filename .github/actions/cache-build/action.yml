@@ -30,6 +30,7 @@ runs:
         restore-keys: |
           rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ inputs.cache-scope }}-
           rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
+          rust-target-v1-1.100.0-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Install Python and cache pip downloads
       uses: actions/setup-python@v6
